@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Mini CTF SRS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: Arial, sans-serif; background: #f6f8ff; color: #222; margin: 0; padding: 20px; }
+  h1 { text-align: center; }
+  .task { background: white; padding: 15px; margin: 15px auto; max-width: 600px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  input { padding: 6px; width: 70%; border: 1px solid #ccc; border-radius: 5px; }
+  button { padding: 7px 12px; border: none; background: #4b6cff; color: white; border-radius: 5px; cursor: pointer; }
+  button:hover { background: #394ed8; }
+  .score { text-align: center; margin-bottom: 20px; font-size: 1.2em; }
+</style>
+</head>
+<body>
+
+<h1>🎯 Mini CTF SRS</h1>
+<div class="score">Твои очки: <span id="score">0</span> / 7</div>
+
+<div id="tasks"></div>
+
+<script>
+// ====== НАСТРОЙКИ ======
+const tasks = [
+  {text: "Задание 1: Найди флаг в исходном коде страницы (Ctrl+U).", flag: "flag{task1_done}"},
+  {text: "Задание 2: Расшифруй Base64 -> ZmxhZ3t0YXNrMl9kb25lfQ==", flag: "flag{task2_done}"},
+  {text: "Задание 3: Флаг спрятан в невидимом элементе на странице.", flag: "flag{task3_done}"},
+  {text: "Задание 4: Посмотри консоль разработчика (F12 → Console).", flag: "flag{task4_done}"},
+  {text: "Задание 5: Флаг в тексте, будь внимателен — flag{task5_done}.", flag: "flag{task5_done}"},
+  {text: "Задание 6: Флаг зашифрован шифром Цезаря (+1): gmbh{ubtl7_epof}", flag: "flag{task7_done}".replace("7","6")},
+  {text: "Задание 7: Найди скрытый намёк в коде ниже.", flag: "flag{task7_done}"}
+];
+
+// ====== ОТОБРАЖЕНИЕ ЗАДАНИЙ ======
+const container = document.getElementById("tasks");
+const saved = JSON.parse(localStorage.getItem("ctfProgress") || "{}");
+let score = Object.values(saved).filter(Boolean).length;
+document.getElementById("score").textContent = score;
+
+tasks.forEach((t, i) => {
+  const div = document.createElement("div");
+  div.className = "task";
+  div.innerHTML = `
+    <p><b>${i+1}.</b> ${t.text}</p>
+    <input id="input${i}" placeholder="flag{...}" ${saved[i] ? "value='"+t.flag+"' disabled" : ""}>
+    <button onclick="checkFlag(${i})" ${saved[i] ? "disabled" : ""}>Проверить</button>
+  `;
+  container.appendChild(div);
+});
+
+// ====== ПРОВЕРКА ======
+function checkFlag(i) {
+  const input = document.getElementById("input"+i);
+  const val = input.value.trim();
+  if (val === tasks[i].flag) {
+    alert("✅ Правильно!");
+    saved[i] = true;
+    input.disabled = true;
+    document.querySelectorAll("button")[i+1].disabled = true;
+    localStorage.setItem("ctfProgress", JSON.stringify(saved));
+    updateScore();
+  } else {
+    alert("❌ Неверно, попробуй ещё.");
+  }
+}
+
+function updateScore() {
+  score = Object.values(saved).filter(Boolean).length;
+  document.getElementById("score").textContent = score;
+}
+
+// ====== СКРЫТЫЕ ЭЛЕМЕНТЫ ======
+document.body.insertAdjacentHTML("beforeend", "<!-- flag{task1_done} -->");
+document.body.insertAdjacentHTML("beforeend", "<div style='display:none'>flag{task3_done}</div>");
+console.log("Подсказка для разработчиков: flag{task4_done}");
+</script>
+
+</body>
+</html>
