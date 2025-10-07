@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini CTF SRS</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    background: black;
+    color: #00ffcc;
+    font-family: "Consolas", monospace;
+    overflow-x: hidden;
+  }
+  canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+  .content {
+    position: relative; z-index: 2;
+    text-align: center;
+    background: rgba(0,0,0,0.6);
+    border-radius: 15px;
+    width: 90%; max-width: 700px;
+    margin: 40px auto;
+    box-shadow: 0 0 20px #00ffcc;
+    padding: 30px;
+  }
+  h1 {
+    font-size: 2em;
+    text-shadow: 0 0 15px #00ffcc, 0 0 30px #00ccff;
+  }
+  .task {
+    border: 1px solid #00ffcc;
+    border-radius: 10px;
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(0, 20, 20, 0.4);
+  }
+  input {
+    padding: 8px;
+    border: none;
+    border-radius: 5px;
+    width: 60%;
+    background: #001010;
+    color: #00ffcc;
+  }
+  button {
+    background: #00ffcc;
+    border: none;
+    padding: 8px 15px;
+    margin-left: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: black;
+    font-weight: bold;
+  }
+  button:hover { background: #00ffaa; }
+  .correct {
+    color: lime; font-weight: bold;
+  }
+  .wrong {
+    color: red; font-weight: bold;
+  }
+  .score {
+    font-size: 1.2em;
+    margin-bottom: 15px;
+  }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="content">
+  <h1>💻 Mini CTF SRS 💻</h1>
+  <div class="score">Очки: <span id="score">0</span> / 7</div>
+  <div id="tasks"></div>
+</div>
+
+<script>
+// ===== Матрица-анимация =====
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVXYZ".split("");
+const drops = Array(Math.floor(canvas.width / 10)).fill(1);
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#00ffcc";
+  ctx.font = "14px Consolas";
+  drops.forEach((y, i) => {
+    const text = letters[Math.floor(Math.random() * letters.length)];
+    const x = i * 10;
+    ctx.fillText(text, x, y * 14);
+    if (y * 14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}
+setInterval(drawMatrix, 35);
+
+// ===== Задания =====
+const tasks = [
+  {text: "Найди флаг в коде страницы (Ctrl+U).", flag: "flag{source_code_found}"},
+  {text: "Расшифруй Base64 → U0VSUzpmbGFnQDIwMjU=", flag: "flag{decoded_2025}"},
+  {text: "Подсказка в консоли браузера (F12).", flag: "flag{console_secret}"},
+  {text: "Флаг спрятан в комментариях HTML.", flag: "flag{hidden_comment}"},
+  {text: "Реши пример: 15 * 3 + 5 = ?", flag: "flag{50}"},
+  {text: "Флаг в тексте — 'CTF is fun!'.", flag: "flag{ctf_fun}"},
+  {text: "Финальный флаг в Base32 → MZXW6YTBOI======", flag: "flag{hello}"}
+];
+
+console.log("👾 Подсказка: один из флагов — flag{console_secret}");
+
+let score = 0;
+const saved = JSON.parse(localStorage.getItem("ctfSave") || "{}");
+const container = document.getElementById("tasks");
+
+tasks.forEach((t, i) => {
+  const div = document.createElement("div");
+  div.className = "task";
+  div.innerHTML = `
+    <p><b>Задание ${i+1}:</b> ${t.text}</p>
+    <input type="text" id="input${i}" placeholder="Введите флаг..." ${saved[i]?"disabled":""}>
+    <button onclick="checkFlag(${i})" ${saved[i]?"disabled":""}>Проверить</button>
+    <div id="result${i}">${saved[i]?"✅ "+t.flag:""}</div>
+  `;
+  container.appendChild(div);
+});
+
+function checkFlag(i){
+  const val = document.getElementById("input"+i).value.trim();
+  const res = document.getElementById("result"+i);
+  if(val === tasks[i].flag){
+    res.innerHTML = "✅ Верно!";
+    res.className = "correct";
+    saved[i] = true;
+    localStorage.setItem("ctfSave", JSON.stringify(saved));
+    document.getElementById("input"+i).disabled = true;
+    document.querySelectorAll("button")[i].disabled = true;
+    updateScore();
+  } else {
+    res.innerHTML = "❌ Неверно";
+    res.className = "wrong";
+  }
+}
+
+function updateScore(){
+  score = Object.values(saved).filter(Boolean).length;
+  document.getElementById("score").textContent = score;
+}
+updateScore();
+</script>
+
+<!-- flag{hidden_comment} -->
+</body>
+</html>
+
